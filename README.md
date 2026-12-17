@@ -25,6 +25,32 @@ We sell and deliver **school-specific CBT projects**, not a self-service multi-t
 
 The LegacySchool project is a **visual/technical reference** and intended permitted reuse source; independently commercialising its code requires verifying the relevant rights. LegacySchool itself is a separate future business/product initiative, not this project's public-facing offer.
 
+## Current interactive demo (five optional exam services)
+
+- **School practice:** independent, untimed questions with explanations and unlimited retakes.
+- **School mock:** timed internal assessment rehearsal before formal school examinations.
+- **WAEC-style preparation:** subject-selectable original sample questions (not official WAEC papers).
+- **NECO-style preparation:** subject-selectable original sample questions (not official NECO papers).
+- **Digital school exams:** school admin/teacher can create sample exams, add original sample questions, control publish/draft and demonstrate results.
+
+The simulated school has Basic Science, English Language, Mathematics and Biology example banks, a responsive CBT runner, question flags, sample grading, history and demo CSV export. All answers and customisations are in the browser only; no school data or secure backend is involved yet.
+
+See [Modular examination system scope](docs/MODULAR_EXAM_SYSTEM.md).
+
+### Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+To validate the build and tests:
+
+```bash
+npm run build
+npm test
+```
+
 ## Docs
 
 - [School-by-school delivery and demo strategy](docs/CUSTOM_SCHOOL_DELIVERY_STRATEGY.md)

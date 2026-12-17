@@ -1,9 +1,9 @@
 name: Verify demo build
 on:
   push:
-    branches: [main, feat/cbt-foundation]
+    branches: [main, feat/cbt-foundation, feat/exam-programs]
   pull_request:
-    branches: [main]
+    branches: [main, feat/cbt-foundation]
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,4 @@ jobs:
           node-version: '20'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - run: npm test

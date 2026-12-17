@@ -1,39 +1,38 @@
 # Nexolab CBT
 
-A standalone, school-focused **computer-based testing (CBT)** product initiative by **Nexolab Studio**.
+**Nexolab Studio's custom computer-based examination implementation service for schools.**
 
-> Status: foundation and architecture planning. The application is **not deployed, production-ready, or approved to receive student data**.
+> **Status:** planning and demo foundation. There is no functioning application or backend in this repository yet.
 
-## Purpose
+## Delivery model (not SaaS)
 
-Help Nigerian primary and secondary schools conduct digital assessments, administer examinations, and prepare students for computer-based examination environments. Nexolab Studio's optional **Digital Examination & AI Literacy Programme** pairs the CBT service with an introductory student workshop.
+We sell and deliver **school-specific CBT projects**, not a self-service multi-tenant subscription. Outreach is through Gmail, WhatsApp, social media, referrals and in-person presentations. Schools receive a tailored examination solution with agreed hosting, branding, onboarding and support.
 
-## MVP workflows
+### Two separate products
 
-1. School onboarding and isolated school workspace.
-2. School admin sets classes, subjects, teachers, students, exam windows, and release rules.
-3. Teachers manage questions and publish examinations.
-4. Students access assigned examinations, answer questions, resume safely, and submit.
-5. The server validates eligibility, grades objective questions, and holds results until school-authorised release.
-6. School admins/teachers review results and export appropriate reports.
+**1. Interactive sales demonstration (build first)**
 
-See [MVP specification](docs/MVP_SCOPE.md) and [migration/readiness checklist](docs/ARCHITECTURE_AND_READINESS.md).
+- Nexolab-branded browser demo, **no backend required**.
+- Fictional school, students, classes, exams, questions and results preloaded.
+- Interactive teacher, admin and student screens; real in-browser CBT question answering/timer/scoring.
+- Clearly labelled as **demo with simulated data**, not a deployable secure real examination system.
 
-## Repository strategy
+**2. Paid school-specific deployment**
 
-This repository is intentionally separate from the LegacySchool project. Existing LegacySchool source is **technical reference only** until commercial reuse / licensing permission has been verified. Do **not** import its `.env`, production database, keys, user data, or history.
+- Separate backend and school data, authentication, controlled exam scheduling, answer persistence, reliable grading, result publishing and reporting.
+- School-specific or contracted third-party hosting, technical support and staff training.
+- Configured from reusable approved components; no need to build the design afresh for every school.
 
-## Security baseline
+The LegacySchool project is a **visual/technical reference** and intended permitted reuse source; independently commercialising its code requires verifying the relevant rights. LegacySchool itself is a separate future business/product initiative, not this project's public-facing offer.
 
-- Independent Supabase project and isolated deployments.
-- School-scoped authorization and database row-level security.
-- Server-authoritative timing, eligibility, grading, attempt limits, and publication.
-- No service-role keys in the browser, codebase, or git history.
-- Child/student data privacy, retention, and exam-proctoring controls reviewed before any school pilot.
-- Feature assertions only after passing end-to-end and concurrency tests.
+## Docs
 
-## Development
+- [School-by-school delivery and demo strategy](docs/CUSTOM_SCHOOL_DELIVERY_STRATEGY.md)
+- [Feature scope](docs/MVP_SCOPE.md)
+- [Production architecture and safety gates](docs/ARCHITECTURE_AND_READINESS.md)
 
-Initial branch: `feat/cbt-foundation`. Create a focused React + TypeScript + Vite + Supabase app only after verifying software reuse rights and selecting which components can be legally incorporated.
+## Technical direction
 
-**No student data or real exam scores should be used in demos until the relevant controls pass.**
+For the **demo**, a React + TypeScript + Vite app with local seeded data and browser state is enough. For real deployments, use an isolated backend such as Supabase with server-authoritative exams, school-specific permission boundaries and production testing. Never copy LegacySchool `.env`, credentials, production student data or database into this repository.
+
+**Demo first → school outreach → contract → custom production implementation.**

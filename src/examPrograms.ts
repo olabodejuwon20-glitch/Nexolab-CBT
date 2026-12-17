@@ -31,6 +31,7 @@ export type ProgramStore = {
   programs: Program[];
   attempts: ProgramAttempt[];
   activeAttemptId: string | null;
+  customQuestions: Question[];
 };
 export const PROGRAMS_KEY = "nexolab-exam-programs-v1";
 const make = (
@@ -73,7 +74,8 @@ export const starterPrograms:Program[] = [
 export const initialProgramStore=():ProgramStore=>({
  programs:starterPrograms.map(p=>({...p,questionIds:[...p.questionIds]})),
  attempts:[],
- activeAttemptId:null
+ activeAttemptId:null,
+ customQuestions:[]
 });
 export function loadProgramStore():ProgramStore {
  try {
@@ -81,14 +83,15 @@ export function loadProgramStore():ProgramStore {
   if(!raw)return initialProgramStore();
   const data=JSON.parse(raw) as ProgramStore;
   if(!Array.isArray(data.programs)||!Array.isArray(data.attempts)||typeof data.activeAttemptId==="undefined")return initialProgramStore();
-  return data;
+  return {...data,customQuestions:Array.isArray(data.customQuestions)?data.customQuestions:[]};
  }catch{return initialProgramStore();}
 }
 export function saveProgramStore(data:ProgramStore):void{
  try{localStorage.setItem(PROGRAMS_KEY,JSON.stringify(data));}catch{/* Local storage can be unavailable. */}
 }
-export function gradeAttempt(program:Program,answers:Record<string,number>){
- const qs=program.questionIds.map(id=>originalQuestions.find(q=>q.id===id)).filter((q):q is Question=>!!q);
+export function gradeAttempt(program:Program,answers:Record<string,number>,extraQuestions:Question[]=[]){
+ const bank=[...originalQuestions,...extraQuestions];
+ const qs=program.questionIds.map(id=>bank.find(q=>q.id===id)).filter((q):q is Question=>!!q);
  const correct=qs.filter(q=>answers[q.id]===q.answer).length;
  return {correct,total:qs.length,score:qs.length?Math.round(correct/qs.length*100):0};
 }

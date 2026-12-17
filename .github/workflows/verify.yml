@@ -1,7 +1,7 @@
 name: Verify demo build
 on:
   push:
-    branches: [main, feat/cbt-foundation, feat/exam-programs, feat/simple-student-exams]
+    branches: [main, feat/cbt-foundation, feat/exam-programs, feat/simple-student-exams, feat/clean-cbt-redesign]
   pull_request:
     branches: [main, feat/cbt-foundation]
 permissions:

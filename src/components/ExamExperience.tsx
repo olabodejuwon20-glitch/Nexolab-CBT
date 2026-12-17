@@ -7,12 +7,12 @@ import type { Attempt, ExamConfig, Question } from "../data";
 
 type Props = {
  exam:ExamConfig; questions:Question[]; attempt:Attempt; current:number;
- remaining:number; onJump:(index:number)=>void; onAnswer:(index:number)=>void;
+ remaining:number; untimed?:boolean; onJump:(index:number)=>void; onAnswer:(index:number)=>void;
  onFlag:()=>void; onSubmit:()=>void; onExit:()=>void; saveNotice:string;
 };
 function format(seconds:number){return `${Math.floor(seconds/60).toString().padStart(2,"0")}:${(seconds%60).toString().padStart(2,"0")}`;}
 export default function ExamExperience({
- exam,questions,attempt,current,remaining,onJump,onAnswer,onFlag,onSubmit,onExit,saveNotice
+ exam,questions,attempt,current,remaining,untimed=false,onJump,onAnswer,onFlag,onSubmit,onExit,saveNotice
 }:Props){
  const [paletteOpen,setPaletteOpen]=useState(false);
  const [showHelp,setShowHelp]=useState(false);
@@ -21,20 +21,20 @@ export default function ExamExperience({
  const percent=questions.length?Math.round((answered/questions.length)*100):0;
  const total=exam.durationMin*60;
  const timerPercent=Math.max(0,Math.min(100,(remaining/Math.max(total,1))*100));
- const timerTone=remaining<=60?"danger":remaining<=300?"warning":"normal";
+ const timerTone=untimed?"normal":remaining<=60?"danger":remaining<=300?"warning":"normal";
  useEffect(()=>{
   const onKey=(e:KeyboardEvent)=>{
    const target=e.target as HTMLElement|null;
    if(e.altKey||e.ctrlKey||e.metaKey||target?.closest("input,textarea,select,[contenteditable='true']")||document.querySelector('[role="dialog"]'))return;
    const key=e.key.toLowerCase();
-   if(["a","b","c","d"].includes(key)&&active&&remaining>0){e.preventDefault();onAnswer(key.charCodeAt(0)-97);}
+   if(["a","b","c","d"].includes(key)&&active&&(remaining>0||untimed)){e.preventDefault();onAnswer(key.charCodeAt(0)-97);}
    else if(key==="arrowright"){e.preventDefault();onJump(Math.min(current+1,questions.length-1));}
    else if(key==="arrowleft"){e.preventDefault();onJump(Math.max(0,current-1));}
    else if(key==="f"&&active){e.preventDefault();onFlag();}
   };
   document.addEventListener("keydown",onKey);
   return ()=>document.removeEventListener("keydown",onKey);
- },[current,questions.length,active,remaining,onAnswer,onJump,onFlag]);
+ },[current,questions.length,active,remaining,untimed,onAnswer,onJump,onFlag]);
  if(!active)return <section className="cbt-empty">No questions are available in this demonstration.</section>;
  const questionButton=(q:Question,index:number)=> {
   const isAnswered=attempt.answers[q.id]!==undefined;
@@ -55,9 +55,9 @@ export default function ExamExperience({
    </div>
    <div className="cbt-command-right">
     <div className="cbt-save-chip"><CheckCircle2 size={15}/><span>Saved in browser</span></div>
-    <div className={`cbt-timer ${timerTone}`} role="timer" aria-label={`${format(remaining)} remaining`}>
+    <div className={`cbt-timer ${timerTone}`} role="timer" aria-label={untimed?"Untimed practice":`${format(remaining)} remaining`}>
      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" className="timer-base"/><circle cx="24" cy="24" r="20" className="timer-value" style={{strokeDasharray:125.66,strokeDashoffset:125.66*(1-timerPercent/100)}}/></svg>
-     <div><small>TIME LEFT</small><strong>{format(remaining)}</strong></div>
+     <div><small>{untimed?"PRACTICE MODE":"TIME LEFT"}</small><strong>{untimed?"Untimed":format(remaining)}</strong></div>
     </div>
     <button type="button" className="cbt-submit" onClick={onSubmit}>Submit paper <ArrowRight size={17}/></button>
    </div>

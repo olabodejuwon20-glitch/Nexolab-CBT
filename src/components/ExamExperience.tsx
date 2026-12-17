@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
- ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Clock3, Flag, Keyboard,
+ ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Flag, Keyboard,
  LayoutGrid, ListChecks, LockKeyhole, Menu, ShieldCheck, X
 } from "lucide-react";
 import type { Attempt, ExamConfig, Question } from "../data";

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./exam.css";
 import {
  ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Flag, Keyboard,
  LayoutGrid, ListChecks, LockKeyhole, Menu, ShieldCheck, X

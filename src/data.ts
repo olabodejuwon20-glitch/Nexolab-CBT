@@ -1,5 +1,5 @@
 export type Role = "admin" | "teacher" | "student";
-export type Section = "overview" | "questions" | "exams" | "results" | "take-exam";
+export type Section = "overview" | "questions" | "exams" | "results" | "take-exam" | "programs";
 export type Question = { id: string; subject: string; topic: string; prompt: string; options: [string, string, string, string]; answer: number; explanation: string };
 export type ExamConfig = { title: string; subject: string; durationMin: number; published: boolean };
 export type Attempt = { startedAt: number; submittedAt?: number; answers: Record<string, number>; flagged: string[]; score?: number; total?: number };

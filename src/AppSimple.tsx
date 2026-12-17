@@ -48,7 +48,7 @@ function AppSimple(){
  const [resultId,setResultId]=useState<string|null>(null);
  const selectedResult=data.attempts.find(a=>a.id===resultId);
  const resultExam=data.exams.find(e=>e.id===selectedResult?.examId);
- const resultVisible=selectedResult&&(selectedResult.mode==="practice"||Boolean(resultExam?.release));
+ const resultVisible=selectedResult&&(role!=="student"||selectedResult.mode==="practice"||Boolean(resultExam?.release));
  const releasedResults=finished.filter(a=>a.mode==="practice"||data.exams.find(e=>e.id===a.examId)?.release);
  const schoolLive=data.exams.filter(e=>e.mode==="school"&&e.status==="open");
  const mockLive=data.exams.filter(e=>e.mode==="mock"&&e.status==="open");

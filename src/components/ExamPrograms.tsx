@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
- ArrowLeft, ArrowRight, BarChart3, BookOpen, BookOpenCheck, CalendarDays, CheckCircle2,
- ChevronRight, ClipboardCheck, Clock3, FileText, GraduationCap, LockKeyhole, Play,
+ ArrowLeft, ArrowRight, BarChart3, BookOpen, BookOpenCheck, CheckCircle2,
+ ClipboardCheck, Clock3, FileText, GraduationCap, LockKeyhole, Play,
  Plus, RotateCcw, Save, School2, Search, ShieldCheck, Sparkles, Target, Trophy,
- Users, X, AlertCircle, Download
+ Users, X, Download
 } from "lucide-react";
 import ExamExperience from "./ExamExperience";
 import type { Role, Question } from "../data";
@@ -213,7 +213,7 @@ export default function ExamPrograms({role,onRunningChange}:Props){
   {active&&<div className="program-resume"><div><Clock3 size={19}/><span><strong>Unfinished exam detected</strong><small>{data.programs.find(p=>p.id===active.programId)?.title} · Saved in this browser</small></span></div><button className="program-button" onClick={()=>setView("running")}>Resume exam <ArrowRight size={16}/></button></div>}
   <div className="program-section-heading"><div><span className="program-kicker">EXAMINATION LIBRARY</span><h2>Choose an exam experience</h2><p>Each option is configurable for a school's unique requirements.</p></div><div className="program-search"><Search size={17}/><input aria-label="Search exam programmes" placeholder="Search programmes..." value={query} onChange={e=>setQuery(e.target.value)}/></div></div>
   <div className="program-filters">{([["all","All programmes"],["practice","Practice"],["school-mock","School mocks"],["waec-prep","WAEC prep"],["neco-prep","NECO prep"],["digital","Digital exams"]] as [ProgramType|"all",string][]).map(([id,label])=><button key={id} className={filter===id?"selected":""} onClick={()=>setFilter(id)}>{label}</button>)}</div>
-  <div className="program-catalog">{visiblePrograms.map(p=>{const info=typeInfo[p.type];return <article className="program-card" key={p.id}><div className="program-card-top">{programIcon(p)}<span className={p.published?"program-tag":"program-tag draft"}>{p.published?"Available":"Draft"}</span></div><span className="program-card-category">{programLabel[p.type].toUpperCase()}</span><h3>{p.title}</h3><p>{p.description}</p><div className="program-card-details"><span><BookOpen size={15}/> {p.type==="waec-prep"||p.type==="neco-prep"?"3 subjects":p.subject}</span><span><Clock3 size={15}/> {formatDuration(p.durationMin)}</span><span><FileText size={15}/> {p.questionIds.length} example questions</span></div><button onClick={()=>openProgram(p)}>{role==="student"?"Explore examination":"Preview programme"} <ArrowRight size={17}/></button></article>;})}{visiblePrograms.length===0&&<div className="program-empty">No programmes match your search or filters.</div>}</div>
+  <div className="program-catalog">{visiblePrograms.map(p=>{return <article className="program-card" key={p.id}><div className="program-card-top">{programIcon(p)}<span className={p.published?"program-tag":"program-tag draft"}>{p.published?"Available":"Draft"}</span></div><span className="program-card-category">{programLabel[p.type].toUpperCase()}</span><h3>{p.title}</h3><p>{p.description}</p><div className="program-card-details"><span><BookOpen size={15}/> {p.type==="waec-prep"||p.type==="neco-prep"?"3 subjects":p.subject}</span><span><Clock3 size={15}/> {formatDuration(p.durationMin)}</span><span><FileText size={15}/> {p.questionIds.length} example questions</span></div><button onClick={()=>openProgram(p)}>{role==="student"?"Explore examination":"Preview programme"} <ArrowRight size={17}/></button></article>;})}{visiblePrograms.length===0&&<div className="program-empty">No programmes match your search or filters.</div>}</div>
   <div className="program-demo-footer"><div><LockKeyhole size={22}/><span><strong>Custom-built for each school, not a shared SaaS product.</strong><small>The public demonstration uses fictional users, original sample questions and browser storage. Paid implementations require real authentication and a dedicated backend.</small></span></div><button onClick={resetCatalog}><RotateCcw size={16}/> Reset all programme demos</button></div>
  </div>;
 }

@@ -25,9 +25,10 @@ const typeInfo:Record<ProgramType,{icon:typeof Target;color:string;subtitle:stri
 };
 const formatDate=(stamp:number)=>new Date(stamp).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});
 const formatDuration=(minutes:number)=>minutes===0?"Untimed":`${minutes} min`;
-function findQuestions(program:Program,subject:string):Question[]{
+function findQuestions(program:Program,subject:string,extra:Question[]=[]):Question[]{
+ const bank=[...originalQuestions,...extra];
  const ids=program.type==="waec-prep"||program.type==="neco-prep"?questionsFor(subject).map(q=>q.id):program.questionIds;
- return ids.map(id=>originalQuestions.find(q=>q.id===id)).filter((q):q is Question=>Boolean(q));
+ return ids.map(id=>bank.find(q=>q.id===id)).filter((q):q is Question=>Boolean(q));
 }
 function escapeCsv(v:string|number){const value=String(v);return `"${value.replace(/"/g,'""')}"`;}
 function downloadResults(attempts:ProgramAttempt[],programs:Program[]){
@@ -48,6 +49,8 @@ export default function ExamPrograms({role,onRunningChange}:Props){
  const [now,setNow]=useState(Date.now());
  const [submitPrompt,setSubmitPrompt]=useState(false);
  const [editing,setEditing]=useState(false);
+ const [questionEditing,setQuestionEditing]=useState(false);
+ const [questionDraft,setQuestionDraft]=useState({subject:"Basic Science",topic:"General",prompt:"",options:["","","",""] as [string,string,string,string],answer:0});
  const [draft,setDraft]=useState(blankDraft);
  const [notice,setNotice]=useState("Progress saved in this browser");
  const [filter,setFilter]=useState<ProgramType|"all">("all");
@@ -56,14 +59,14 @@ export default function ExamPrograms({role,onRunningChange}:Props){
  const selectedProgram=data.programs.find(p=>p.id===selectedId);
  const active=data.attempts.find(a=>a.id===data.activeAttemptId&&!a.submittedAt)||null;
  const activeProgram=active?data.programs.find(p=>p.id===active.programId):null;
- const activeQuestions=activeProgram&&active?findQuestions(activeProgram,active.subject):[];
+ const activeQuestions=activeProgram&&active?findQuestions(activeProgram,active.subject,data.customQuestions):[];
  const activeTimed=Boolean(activeProgram&&activeProgram.durationMin>0&&activeProgram.type!=="practice");
  const secondsLeft=active&&activeProgram&&activeTimed
   ?Math.max(0,activeProgram.durationMin*60-Math.floor((now-active.startedAt)/1000)):3600;
  const finished=data.attempts.filter(a=>a.submittedAt);
  const selectedResult=data.attempts.find(a=>a.id===resultAttemptId)||finished[finished.length-1];
  const resultProgram=data.programs.find(p=>p.id===selectedResult?.programId);
- const resultQuestions=resultProgram&&selectedResult?findQuestions(resultProgram,selectedResult.subject):[];
+ const resultQuestions=resultProgram&&selectedResult?findQuestions(resultProgram,selectedResult.subject,data.customQuestions):[];
  const totalQuestions=data.programs.reduce((sum,p)=>sum+p.questionIds.length,0);
  const completed=finished.length;
  const avg=finished.length?Math.round(finished.reduce((sum,a)=>sum+(a.score??0),0)/finished.length):0;
@@ -78,7 +81,7 @@ export default function ExamPrograms({role,onRunningChange}:Props){
    const currentAttempt=prev.attempts.find(a=>a.id===prev.activeAttemptId);
    const program=prev.programs.find(p=>p.id===currentAttempt?.programId);
    if(!currentAttempt||!program||currentAttempt.submittedAt)return prev;
-   const result=gradeAttempt({...program,questionIds:findQuestions(program,currentAttempt.subject).map(q=>q.id)},currentAttempt.answers);
+   const result=gradeAttempt({...program,questionIds:findQuestions(program,currentAttempt.subject,prev.customQuestions).map(q=>q.id)},currentAttempt.answers,prev.customQuestions);
    return {...prev,activeAttemptId:null,attempts:prev.attempts.map(a=>a.id===currentAttempt.id?{...a,submittedAt:Date.now(),...result}:a)};
   });
   setResultAttemptId(null);setSubmitPrompt(false);setView("result");
@@ -97,7 +100,7 @@ export default function ExamPrograms({role,onRunningChange}:Props){
  };
  const begin=()=>{
   if(!selectedProgram||role!=="student"||!selectedProgram.published)return;
-  const qs=findQuestions(selectedProgram,subject);
+  const qs=findQuestions(selectedProgram,subject,data.customQuestions);
   if(qs.length===0)return;
   const attempt:ProgramAttempt={id:`demo-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,programId:selectedProgram.id,subject:subject,startedAt:Date.now(),answers:{},flagged:[]};
   setData(prev=>({...prev,activeAttemptId:attempt.id,attempts:[...prev.attempts,attempt]}));
@@ -125,9 +128,17 @@ export default function ExamPrograms({role,onRunningChange}:Props){
    id:`custom-${Date.now()}`,title,subject:draft.subject,type:draft.type,
    durationMin:draft.durationMin,published:draft.published,className:draft.className.trim()||"General",
    description:draft.type==="school-mock"?"School-organised mock examination":"School-organised digital assessment",
-   questionIds:qs.map(q=>q.id),custom:true
+   questionIds:[...qs,...data.customQuestions.filter(q=>q.subject===draft.subject)].map(q=>q.id),custom:true
   };
   setData(prev=>({...prev,programs:[...prev.programs,custom]}));setEditing(false);setDraft(blankDraft());setView("manage");
+ };
+ const addQuestion=()=>{
+  if(active||!questionDraft.prompt.trim()||questionDraft.options.some(opt=>!opt.trim()))return;
+  const q:Question={id:`customq-${Date.now()}`,subject:questionDraft.subject,topic:questionDraft.topic.trim()||"General",
+   prompt:questionDraft.prompt.trim(),options:questionDraft.options.map(x=>x.trim()) as Question["options"],answer:questionDraft.answer,
+   explanation:"Teacher-authored original sample question."};
+  setData(prev=>({...prev,customQuestions:[...prev.customQuestions,q],programs:prev.programs.map(p=>p.subject===q.subject&&(p.type==="digital"||p.type==="school-mock")?{...p,questionIds:[...p.questionIds,q.id]}:p)}));
+  setQuestionDraft({subject:questionDraft.subject,topic:"General",prompt:"",options:["","","",""],answer:0});setQuestionEditing(false);
  };
  const togglePublished=(id:string)=>setData(prev=>({...prev,programs:prev.programs.map(p=>p.id===id?{...p,published:!p.published}:p)}));
  const resetCatalog=()=>{if(!window.confirm("Reset the exam programme demo, including all attempts and custom exams?"))return;localStorage.removeItem(PROGRAMS_KEY);setData(initialProgramStore());setView("catalog");setSelectedId(null);setCurrent(0);setResultAttemptId(null);};
@@ -185,10 +196,19 @@ export default function ExamPrograms({role,onRunningChange}:Props){
   </div>;
  }
  if(view==="manage"&&role!=="student"){
-  return <div className="program-root"><div className="program-toolbar"><button className="program-back" onClick={goBack}><ArrowLeft size={16}/> Back to programmes</button><button className="program-button" onClick={()=>setEditing(true)}><Plus size={17}/> Create school exam</button></div>
-   <div className="program-manage-summary"><h2>School examination management</h2><p>Build custom examinations and control which ones appear in the sample student portal.</p></div>
+  return <div className="program-root"><div className="program-toolbar"><button className="program-back" onClick={goBack}><ArrowLeft size={16}/> Back to programmes</button><div className="program-toolbar-actions"><button className="program-outline" disabled={!!active} onClick={()=>setQuestionEditing(true)}><BookOpenCheck size={17}/> Add sample question</button><button className="program-button" onClick={()=>setEditing(true)}><Plus size={17}/> Create school exam</button></div></div>
+   <div className="program-manage-summary"><h2>School examination management</h2><p>Build custom examinations, author sample questions and control which ones appear in the student preview. Custom questions: {data.customQuestions.length}.</p></div>
    <div className="program-management-table"><div className="program-table-head"><span>EXAMINATION</span><span>TYPE</span><span>SUBJECT</span><span>STATUS</span><span>ACTION</span></div>{data.programs.map(p=><div className="program-table-row" key={p.id}><span><strong>{p.title}</strong><small>{p.className} · {formatDuration(p.durationMin)}</small></span><span>{programLabel[p.type]}</span><span>{p.subject}</span><span className={p.published?"published":"draft"}>{p.published?"Published":"Draft"}</span><span><button className="program-outline" onClick={()=>togglePublished(p.id)}>{p.published?"Unpublish":"Publish"}</button></span></div>)}</div>
    <p className="program-meta-note">These controls affect only locally saved demonstration data. Real exam publishing, roles and result release must be enforced by the backend.</p>
+   {questionEditing&&<div className="program-modal-overlay"><div className="program-dialog" role="dialog" aria-modal="true" aria-labelledby="new-sample-question">
+    <div className="program-dialog-title"><h2 id="new-sample-question">Add a school sample question</h2><button aria-label="Close" onClick={()=>setQuestionEditing(false)}><X size={20}/></button></div>
+    <p>This question is saved only in the browser demo. In production, teachers would manage questions in a secure school question bank.</p>
+    <div className="program-form"><label>Subject<select value={questionDraft.subject} onChange={e=>setQuestionDraft(v=>({...v,subject:e.target.value}))}>{subjects.map(q=><option key={q}>{q}</option>)}</select></label><label>Topic<input value={questionDraft.topic} onChange={e=>setQuestionDraft(v=>({...v,topic:e.target.value}))}/></label>
+    <label className="program-full-row">Question<input value={questionDraft.prompt} onChange={e=>setQuestionDraft(v=>({...v,prompt:e.target.value}))} placeholder="Write the question here"/></label>
+    {questionDraft.options.map((option,i)=><label key={i}>Option {String.fromCharCode(65+i)}<input value={option} onChange={e=>setQuestionDraft(v=>{const options=[...v.options] as typeof v.options;options[i]=e.target.value;return {...v,options};})}/></label>)}
+    <label>Correct option<select value={questionDraft.answer} onChange={e=>setQuestionDraft(v=>({...v,answer:Number(e.target.value)}))}>{["A","B","C","D"].map((letter,i)=><option value={i} key={letter}>{letter}</option>)}</select></label></div>
+    <div className="program-dialog-actions"><button className="program-outline" onClick={()=>setQuestionEditing(false)}>Cancel</button><button className="program-button" disabled={!questionDraft.prompt.trim()||questionDraft.options.some(x=>!x.trim())} onClick={addQuestion}><Plus size={16}/> Save question</button></div>
+   </div></div>}
    {editing&&<div className="program-modal-overlay"><div className="program-dialog" role="dialog" aria-modal="true" aria-labelledby="new-exam-title">
     <div className="program-dialog-title"><h2 id="new-exam-title">Create a custom school exam</h2><button aria-label="Close" onClick={()=>setEditing(false)}><X size={20}/></button></div>
     <p>Configure a school-specific sample using the preloaded original question bank.</p>

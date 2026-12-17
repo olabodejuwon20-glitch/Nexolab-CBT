@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import ExamExperience from "./components/ExamExperience";
 import {
   LayoutDashboard, BookOpenCheck, ClipboardList, ChartNoAxesCombined, GraduationCap, ChevronDown,
-  ChevronRight, CheckCircle2, Clock3, Play, Flag, ArrowRight,
+  ChevronRight, CheckCircle2, Clock3, Play, ArrowRight,
   RotateCcw, ShieldCheck, BookOpen, Users, School, Menu, X, Plus, Sparkles,
   Search, CircleAlert, CalendarDays, BadgeCheck, ArrowUpRight,
 } from "lucide-react";
